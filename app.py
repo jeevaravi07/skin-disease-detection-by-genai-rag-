@@ -669,11 +669,8 @@ def model_status():
         }), 500
 
 
-if __name__ == "__main__":
-    try:
-        load_ai_model()
-    except Exception as exc:
-        print(f"[WARNING] Model was not loaded at startup: {exc}")
-        print("Check MODEL_PATH, CLASS_NAMES_PATH, and your TensorFlow installation.")
+
+
+
 
     app.run(debug=True, host="128.0.0.1", port=8000)
