@@ -24,7 +24,6 @@ except ImportError:
     tf = None
 
 
-# CONFIGURATION
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_FOLDER = BASE_DIR / "static" / "uploads"
 UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
@@ -68,10 +67,9 @@ CHROMA_COLLECTION = None
 
 
 # DATABASE / AUTHENTICATION
-def get_db():
-    conn = sqlite3.connect(str(DB_PATH))
-    conn.row_factory = sqlite3.Row
-    return conn
+
+
+
 
 
 def init_db():
