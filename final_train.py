@@ -26,7 +26,7 @@ from sklearn.metrics import (
 
 PROJECT_DIR = "/content/drive/MyDrive/skin_disease_genai"
 IMAGE_DIR = os.path.join(PROJECT_DIR, "images")
-CSV_PATH = os.path.join(PROJECT_DIR, "metadata.csv")  # Auto-detected if only 1 CSV exists in PROJECT_DIR
+CSV_PATH = os.path.join(PROJECT_DIR, "metadata.csv")  
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "outputs")
 
 SEED = 42
@@ -36,7 +36,6 @@ HEAD_EPOCHS = 25
 FINE_TUNE_EPOCHS = 8
 VALID_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
-
 # HELPERS
 def normalize_filename(value) -> str:
     """Return just the filename, handling both Windows and POSIX separators."""
@@ -44,12 +43,10 @@ def normalize_filename(value) -> str:
         return ""
     return Path(str(value).strip().replace("\\", "/")).name
 
-
 def is_present(series: pd.Series) -> pd.Series:
     """True where values are non-null and not blank/whitespace/'nan'."""
     text = series.astype(str).str.strip()
     return series.notna() & (text != "") & (text.str.lower() != "nan")
-
 
 def resolve_csv_path(project_dir: str, configured_path: str) -> str:
     """Use CSV_PATH if present; otherwise pick the sole CSV inside PROJECT_DIR."""
@@ -72,7 +69,6 @@ def resolve_csv_path(project_dir: str, configured_path: str) -> str:
         "Update CSV_PATH at the top of the script."
     )
 
-
 def strip_copy_suffix(stem: str) -> str:
     """Strip one trailing browser/OS copy suffix such as ' (1)' or '_copy'."""
     updated = re.sub(r"\s*\(\d+\)$", "", stem)
@@ -80,7 +76,6 @@ def strip_copy_suffix(stem: str) -> str:
         return updated.strip()
     updated = re.sub(r"[\s_-]*copy(?:[\s_-]*\d+)?$", "", stem, flags=re.IGNORECASE)
     return updated.strip()
-
 
 def repair_metadata(metadata: pd.DataFrame, image_df: pd.DataFrame) -> pd.DataFrame:
     """
@@ -169,7 +164,6 @@ def repair_metadata(metadata: pd.DataFrame, image_df: pd.DataFrame) -> pd.DataFr
 
     return meta
 
-
 def make_group_split(frame: pd.DataFrame, test_size: float, seed: int, required_classes: set):
     """Try deterministic group splits until both sides contain all classes."""
     for offset in range(100):
@@ -195,7 +189,6 @@ def make_group_split(frame: pd.DataFrame, test_size: float, seed: int, required_
         "Inspect the patient/source groups and class distribution."
     )
 
-
 def load_image(path, label):
     """Decode and resize image. EfficientNetB0 expects float32 pixels in [0, 255]."""
     content = tf.io.read_file(path)
@@ -203,7 +196,6 @@ def load_image(path, label):
     image.set_shape([None, None, 3])
     image = tf.image.resize(image, IMG_SIZE)
     return tf.cast(image, tf.float32), label
-
 
 def make_dataset(frame: pd.DataFrame, label_to_index: dict, training: bool = False):
     paths = frame["path"].astype(str).values
@@ -216,14 +208,12 @@ def make_dataset(frame: pd.DataFrame, label_to_index: dict, training: bool = Fal
     ds = ds.map(load_image, num_parallel_calls=tf.data.AUTOTUNE)
     return ds.batch(BATCH_SIZE).prefetch(tf.data.AUTOTUNE)
 
-
 def get_backbone_layer(model: keras.Model) -> keras.Model:
     """Locate the EfficientNetB0 backbone inside the functional model."""
     for layer in model.layers:
         if isinstance(layer, keras.Model) and "efficientnet" in layer.name.lower():
             return layer
     raise ValueError("Could not find EfficientNet backbone layer in the model.")
-
 
 def save_training_curves(history1, history2, output_dir: str):
     acc1 = history1.history.get("accuracy", [])
@@ -269,7 +259,6 @@ def save_training_curves(history1, history2, output_dir: str):
     plt.savefig(os.path.join(output_dir, "loss_curve.png"), dpi=200)
     plt.close()
 
-
 # MAIN PIPELINE
 def main():
     tf.keras.utils.set_random_seed(SEED)
@@ -312,22 +301,9 @@ def main():
                 count += 1
         print(f"  {class_name}: {count} images")
 
-    df = pd.DataFrame(records)
-    if df.empty:
-        raise ValueError(f"No valid images found in {IMAGE_DIR}.")
 
-    class_names = sorted(df["label"].unique())
-    print("\nTotal images:", len(df))
-    print("Classes:", class_names)
-    print("\nClass counts:\n", df["label"].value_counts())
 
-    repaired_metadata = repair_metadata(metadata, df)
-    print("\nMetadata rows after repair:", len(repaired_metadata))
-
-    repaired_csv_path = os.path.join(OUTPUT_DIR, "metadata_repaired.csv")
-    repaired_metadata.drop(columns=["_match_key"], errors="ignore").to_csv(
-        repaired_csv_path, index=False, encoding="utf-8"
-    )
+    
 
     df = df.merge(
         repaired_metadata,
