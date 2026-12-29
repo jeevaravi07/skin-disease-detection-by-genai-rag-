@@ -235,19 +235,7 @@ def predict_disease(image_path):
 
 
 # OLLAMA + RAG
-def split_text(text, chunk_size=CHUNK_CHARS, overlap=CHUNK_OVERLAP):
-    text = " ".join(text.split())
-    chunks = []
-    start = 0
-    while start < len(text):
-        end = min(start + chunk_size, len(text))
-        chunk = text[start:end].strip()
-        if chunk:
-            chunks.append(chunk)
-        if end >= len(text):
-            break
-        start = max(end - overlap, start + 1)
-    return chunks
+
 
 
 def ollama_embedding(text):
