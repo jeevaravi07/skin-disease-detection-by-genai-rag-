@@ -65,12 +65,11 @@ MODEL = None
 CLASS_NAMES = None
 CHROMA_COLLECTION = None
 
-
 # DATABASE / AUTHENTICATION
-
-
-
-
+def get_db():
+    conn = sqlite3.connect(str(DB_PATH))
+    conn.row_factory = sqlite3.Row
+    return conn
 
 def init_db():
     with get_db() as conn:
