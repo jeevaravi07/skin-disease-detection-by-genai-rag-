@@ -301,7 +301,14 @@ def main():
                 count += 1
         print(f"  {class_name}: {count} images")
 
+df = pd.DataFrame(records)
+    if df.empty:
+        raise ValueError(f"No valid images found in {IMAGE_DIR}.")
 
+    class_names = sorted(df["label"].unique())
+    print("\nTotal images:", len(df))
+    print("Classes:", class_names)
+    print("\nClass counts:\n", df["label"].value_counts())
 
     
 
