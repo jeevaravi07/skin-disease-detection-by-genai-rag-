@@ -310,6 +310,8 @@ df = pd.DataFrame(records)
     print("Classes:", class_names)
     print("\nClass counts:\n", df["label"].value_counts())
 
+    repaired_metadata = repair_metadata(metadata, df)
+    print("\nMetadata rows after repair:", len(repaired_metadata))
     
 
     df = df.merge(
