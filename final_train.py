@@ -312,7 +312,11 @@ df = pd.DataFrame(records)
 
     repaired_metadata = repair_metadata(metadata, df)
     print("\nMetadata rows after repair:", len(repaired_metadata))
-    
+
+    repaired_csv_path = os.path.join(OUTPUT_DIR, "metadata_repaired.csv")
+    repaired_metadata.drop(columns=["_match_key"], errors="ignore").to_csv(
+        repaired_csv_path, index=False, encoding="utf-8"
+    )
 
     df = df.merge(
         repaired_metadata,
